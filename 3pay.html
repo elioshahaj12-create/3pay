@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3Pay · Kursi i Këmbimit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#faf8f4;
+    --navy:#0d1b2a;
+    --gold:#c9a227;
+    --gold-lt:#f4d47a;
+    --gold-dp:#8b6b1e;
+    --green:#0e9f6e;
+    --red:#c0392b;
+    --muted:#8a94a6;
+    --line:#e8e4dc;
+    --line-2:#f0ece4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    color:var(--navy);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    position:relative;
+    background:
+      radial-gradient(1200px 700px at 12% -15%, rgba(201,162,39,0.13), transparent 60%),
+      radial-gradient(1000px 600px at 88% 115%, rgba(13,27,42,0.07), transparent 55%),
+      var(--ivory);
+  }
+  /* fine grain */
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.035;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  /* watermark */
+  body::after{
+    content:'3PAY';
+    position:fixed;bottom:-5vh;right:-2vw;
+    font-family:'Sora',sans-serif;font-weight:800;
+    font-size:28vw;letter-spacing:-0.05em;
+    color:rgba(13,27,42,0.028);
+    z-index:0;pointer-events:none;user-select:none;line-height:0.85;
+  }
+
+  /* gold top bar */
+  .gold-bar{
+    position:fixed;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,var(--gold-dp),var(--gold-lt),var(--gold),var(--gold-lt),var(--gold-dp));
+    background-size:200% 100%;
+    animation:barShimmer 7s linear infinite;
+    z-index:60;
+    box-shadow:0 2px 14px rgba(201,162,39,0.4);
+  }
+  @keyframes barShimmer{
+    0%{background-position:0% 0;}
+    100%{background-position:200% 0;}
+  }
+
+  /* ============ HEADER ============ */
+  header.topbar{
+    position:relative;z-index:5;
+    padding:1.6vh 2.6vw 1.4vh;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:1.5vw;flex-shrink:0;
+  }
+  .brand-wrap{display:flex;align-items:center;gap:1.1vw;}
+
+  .logo-badge-wrap{
+    position:relative;
+    width:4.2vw;height:4.2vw;
+    min-width:56px;min-height:56px;
+    flex-shrink:0;border-radius:50%;overflow:hidden;
+    filter:drop-shadow(0 6px 18px rgba(201,162,39,0.45));
+  }
+  .logo-badge-wrap::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,0.9) 50%,transparent 65%);
+    transform:translateX(-120%);
+    animation:coinShine 5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes coinShine{
+    0%,55%{transform:translateX(-120%);}
+    75%{transform:translateX(120%);}
+    100%{transform:translateX(120%);}
+  }
+  .logo-badge{width:100%;height:100%;display:block;}
+
+  .brand-text{display:flex;flex-direction:column;line-height:1;}
+  .brand-name{
+    font-family:'Sora',sans-serif;
+    font-size:2.3vw;font-weight:800;letter-spacing:-0.03em;
+    display:flex;align-items:baseline;
+  }
+  .brand-num{
+    background:linear-gradient(135deg,#f4d47a 0%,#c9a227 50%,#8b6b1e 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand-word{color:var(--navy);margin-left:0.05em;}
+  .brand-tag{
+    font-size:0.62vw;color:var(--muted);
+    letter-spacing:0.42em;text-transform:uppercase;
+    margin-top:0.7vh;font-weight:600;
+  }
+
+  /* live status */
+  .live-status{
+    display:flex;align-items:center;gap:0.6vw;
+    padding:0.7vh 1.2vw;
+    background:rgba(255,255,255,0.7);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--line);
+    border-radius:100px;
+    box-shadow:0 1px 2px rgba(13,27,42,0.04),0 8px 20px rgba(13,27,42,0.06);
+  }
+  .live-dot{
+    width:0.55vw;height:0.55vw;
+    min-width:8px;min-height:8px;
+    border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 0 rgba(14,159,110,0.6);
+    animation:pulse 2s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(14,159,110,0.6);}
+    70%{box-shadow:0 0 0 0.8vw rgba(14,159,110,0);}
+    100%{box-shadow:0 0 0 0 rgba(14,159,110,0);}
+  }
+  .live-label{
+    font-family:'Sora',sans-serif;
+    font-size:0.68vw;font-weight:700;color:var(--navy);
+    letter-spacing:0.18em;text-transform:uppercase;
+  }
+  .live-time{
+    font-size:0.68vw;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+    padding-left:0.8vw;border-left:1px solid var(--line);
+    margin-left:0.2vw;font-weight:600;
+  }
+
+  /* ============ MAIN ============ */
+  main.board{
+    position:relative;z-index:5;
+    flex:1;min-height:0;
+    padding:1.4vh 2.6vw 1vh;
+    display:flex;overflow:hidden;
+  }
+  .card{
+    width:100%;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.95);
+    border-radius:1.6vw;
+    box-shadow:
+      0 1px 2px rgba(13,27,42,0.04),
+      0 8px 24px rgba(13,27,42,0.05),
+      0 24px 48px rgba(13,27,42,0.04);
+    padding:1.6vw 2.4vw 1vw;
+    display:flex;flex-direction:column;
+    min-height:0;overflow:hidden;position:relative;
+  }
+  .card::before{
+    content:'';position:absolute;top:0;left:12%;right:12%;
+    height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    opacity:0.6;
+  }
+
+  /* ============ TABLE ============ */
+  table{
+    width:100%;border-collapse:collapse;
+    font-family:'Inter',sans-serif;flex:1;
+  }
+  thead th{
+    color:var(--muted);
+    font-family:'Sora',sans-serif;
+    font-size:0.68vw;font-weight:700;
+    text-transform:uppercase;letter-spacing:0.22em;
+    padding:0.4vh 0.8vw 1.2vh;
+    text-align:center;position:relative;
+    border-bottom:1px solid var(--line);
+  }
+  thead th::after{
+    content:'';position:absolute;bottom:-1px;
+    left:50%;transform:translateX(-50%);
+    width:44px;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    opacity:0.65;
+  }
+  tbody td{
+    padding:1.05vh 0.8vw;
+    border-bottom:1px solid var(--line-2);
+    vertical-align:middle;text-align:center;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr{animation:rowIn 0.55s ease both;}
+  tbody tr:nth-child(1){animation-delay:0.04s;}
+  tbody tr:nth-child(2){animation-delay:0.08s;}
+  tbody tr:nth-child(3){animation-delay:0.12s;}
+  tbody tr:nth-child(4){animation-delay:0.16s;}
+  tbody tr:nth-child(5){animation-delay:0.20s;}
+  tbody tr:nth-child(6){animation-delay:0.24s;}
+  tbody tr:nth-child(7){animation-delay:0.28s;}
+  body.ready tbody tr{animation:none;}
+  @keyframes rowIn{
+    from{opacity:0;transform:translateY(8px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .currency-cell{
+    display:flex;align-items:center;gap:1.1vw;
+    text-align:left;padding-left:0.4vw;
+  }
+  .flag-wrap{
+    width:3.6vw;height:2.6vw;
+    min-width:52px;min-height:38px;
+    flex-shrink:0;
+    padding:3px;
+    border-radius:0.6vw;
+    background:linear-gradient(135deg,var(--gold-lt),var(--gold),var(--gold-dp));
+    box-shadow:0 4px 12px rgba(201,162,39,0.3);
+  }
+  .flag-icon{
+    width:100%;height:100%;
+    border-radius:0.4vw;
+    object-fit:cover;display:block;
+  }
+  .currency-info{display:flex;flex-direction:column;}
+  .currency-code{
+    font-family:'Sora',sans-serif;
+    font-weight:800;font-size:1.7vw;
+    color:var(--navy);line-height:1;letter-spacing:-0.01em;
+  }
+  .currency-name{
+    font-size:0.66vw;color:var(--muted);
+    font-weight:500;margin-top:0.35vh;
+  }
+
+  .price-cell{
+    font-family:'Sora',sans-serif;
+    font-weight:700;font-size:1.65vw;
+    font-variant-numeric:tabular-nums;
+    cursor:pointer;
+    border-radius:0.7vw;
+    padding:0.7vh 0.9vw;
+    transition:background 0.18s,box-shadow 0.18s,transform 0.18s;
+    letter-spacing:-0.01em;
+  }
+  .price-cell:hover{
+    background:rgba(201,162,39,0.07);
+    transform:translateY(-1px);
+  }
+  .price-cell:focus{
+    outline:none;
+    box-shadow:0 0 0 3px rgba(201,162,39,0.45);
+    background:#fffdf5;
+  }
+  .price-cell[contenteditable="true"]{
+    box-shadow:0 0 0 3px rgba(201,162,39,0.85);
+    background:#fffdf5;cursor:text;transform:translateY(0);
+  }
+  .buy{color:var(--green);}
+  .sell{color:var(--red);}
+
+  /* ============ FOOTER ============ */
+  .updated{
+    position:relative;z-index:5;
+    text-align:center;
+    font-family:'Sora',sans-serif;
+    font-size:0.6vw;color:var(--muted);
+    letter-spacing:0.32em;text-transform:uppercase;
+    padding:0.7vh 0 1vh;font-weight:600;
+    flex-shrink:0;
+  }
+  .hint{
+    position:fixed;bottom:0.4vh;left:50%;transform:translateX(-50%);
+    font-size:0.58vw;color:#c8c2b6;
+    letter-spacing:0.12em;
+    pointer-events:none;user-select:none;z-index:5;
+  }
+  .editing-badge{
+    display:none;position:fixed;
+    top:1.6vh;right:2.4vw;
+    background:linear-gradient(135deg,var(--gold-lt),var(--gold));
+    color:var(--navy);
+    font-family:'Sora',sans-serif;
+    font-size:0.62vw;font-weight:800;letter-spacing:0.18em;
+    padding:0.6vh 1vw;border-radius:100px;z-index:70;
+    box-shadow:0 6px 18px rgba(201,162,39,0.5);
+  }
+  .editing-badge.visible{display:block;}
+</style>
+</head>
+<body>
+
+<div class="gold-bar"></div>
+
+<header class="topbar">
+  <div class="brand-wrap">
+    <div class="logo-badge-wrap">
+      <svg class="logo-badge" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="coinG" cx="38%" cy="28%" r="78%">
+            <stop offset="0%"  stop-color="#fff6c2"/>
+            <stop offset="35%" stop-color="#f4d47a"/>
+            <stop offset="72%" stop-color="#c9a227"/>
+            <stop offset="100%" stop-color="#7a5e14"/>
+          </radialGradient>
+          <linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"  stop-color="#fff9d6" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#5c4710" stop-opacity="0.4"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="30" fill="url(#coinG)"/>
+        <circle cx="32" cy="32" r="26.5" fill="none" stroke="url(#ringG)" stroke-width="1.4"/>
+        <path d="M 11 21 A 24 24 0 0 1 45 10" fill="none"
+              stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round"/>
+        <text x="32" y="43" text-anchor="middle"
+              font-size="27" font-weight="900" fill="#0d1b2a"
+              font-family="'Sora',system-ui,sans-serif">3P</text>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">
+        <span class="brand-num">3</span><span class="brand-word">PAY</span>
+      </div>
+      <div class="brand-tag">Currency Exchange · Këmbim Valutor</div>
+    </div>
+  </div>
+
+  <div class="live-status">
+    <span class="live-dot"></span>
+    <span class="live-label">Live</span>
+    <span class="live-time" id="live-time">--:--</span>
+  </div>
+</header>
+
+<main class="board">
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:left;padding-left:1.4vw;">Valuta</th>
+          <th>Blerje · Buy</th>
+          <th>Shitje · Sell</th>
+        </tr>
+      </thead>
+      <tbody id="rates-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<div class="updated">3PAY EXCHANGE · TIRANË · SHQIPËRI</div>
+<div class="editing-badge" id="editing-badge">DUKE EDITUAR</div>
+<div class="hint">Kliko çmimin për të ndryshuar</div>
+
+<script>
+const RATES_KEY = '3pay_rates_v7';
+const BUY_OFFSET = 0.4;
+
+const CURRENCIES = [
+  { code:'EUR', name:'Euro',              flag:'https://flagcdn.com/w80/eu.png' },
+  { code:'USD', name:'US Dollar',         flag:'https://flagcdn.com/w80/us.png' },
+  { code:'GBP', name:'British Pound',     flag:'https://flagcdn.com/w80/gb.png' },
+  { code:'CHF', name:'Swiss Franc',       flag:'https://flagcdn.com/w80/ch.png' },
+  { code:'CAD', name:'Canadian Dollar',   flag:'https://flagcdn.com/w80/ca.png' },
+  { code:'AUD', name:'Australian Dollar', flag:'https://flagcdn.com/w80/au.png' },
+  { code:'TRY', name:'Turkish Lira',      flag:'https://flagcdn.com/w80/tr.png' }
+];
+
+const DEFAULTS = {
+  EUR:{ market:89.5,  sell:89.9  },
+  USD:{ market:82.5,  sell:83.5  },
+  GBP:{ market:106.9, sell:107.5 },
+  CHF:{ market:96.9,  sell:97.5  },
+  CAD:{ market:58.2,  sell:58.8  },
+  AUD:{ market:53.2,  sell:54.0  },
+  TRY:{ market:2.40,  sell:2.60  }
+};
+
+function loadRates(){
+  try{ const r = localStorage.getItem(RATES_KEY); if(r) return JSON.parse(r); }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function persistRates(r){ try{ localStorage.setItem(RATES_KEY, JSON.stringify(r)); }catch(e){} }
+
+let firstRender = true;
+
+function renderPublic(){
+  const rates = loadRates();
+  const tbody = document.getElementById('rates-body');
+  tbody.innerHTML = '';
+
+  CURRENCIES.forEach(c => {
+    const r = rates[c.code] || DEFAULTS[c.code];
+    const buy = r.market - BUY_OFFSET;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><div class="currency-cell">' +
+        '<div class="flag-wrap"><img class="flag-icon" src="' + c.flag + '" alt="' + c.code + '"></div>' +
+        '<div class="currency-info">' +
+          '<span class="currency-code">' + c.code + '</span>' +
+          '<span class="currency-name">' + c.name + '</span>' +
+        '</div>' +
+      '</div></td>' +
+      '<td class="price-cell buy"  data-code="' + c.code + '" data-field="buy">'  + buy.toFixed(2)      + '</td>' +
+      '<td class="price-cell sell" data-code="' + c.code + '" data-field="sell">' + r.sell.toFixed(2) + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  attachEditHandlers();
+  updateClock();
+
+  if(firstRender){
+    firstRender = false;
+    setTimeout(() => document.body.classList.add('ready'), 900);
+  }
+}
+
+function updateClock(){
+  const el = document.getElementById('live-time');
+  if(el) el.textContent = new Date().toLocaleTimeString('sq-AL', {hour:'2-digit', minute:'2-digit'});
+}
+
+function attachEditHandlers(){
+  document.querySelectorAll('.price-cell').forEach(cell => {
+    cell.setAttribute('tabindex', '0');
+    cell.addEventListener('click', () => startEdit(cell));
+    cell.addEventListener('keydown', (e) => {
+      if((e.key === 'Enter' || e.key === ' ') && !cell.isContentEditable){
+        e.preventDefault();
+        startEdit(cell);
+      }
+    });
+  });
+}
+
+function startEdit(cell){
+  if(cell.isContentEditable) return;
+  const original = cell.textContent;
+
+  cell.setAttribute('contenteditable', 'true');
+  document.getElementById('editing-badge').classList.add('visible');
+  cell.focus();
+
+  const range = document.createRange();
+  range.selectNodeContents(cell);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  function cleanup(commit){
+    cell.removeAttribute('contenteditable');
+    document.getElementById('editing-badge').classList.remove('visible');
+    cell.removeEventListener('blur', onBlur);
+    cell.removeEventListener('keydown', onKey);
+
+    if(commit){
+      const raw = cell.textContent.trim().replace(',', '.').replace(/[^\d.]/g, '');
+      const val = parseFloat(raw);
+      if(!isNaN(val) && val > 0){
+        applyEdit(cell.dataset.code, cell.dataset.field, val);
+        return;
+      }
+    }
+    cell.textContent = original;
+  }
+  function onBlur(){ cleanup(true); }
+  function onKey(e){
+    if(e.key === 'Enter'){ e.preventDefault(); cell.blur(); }
+    else if(e.key === 'Escape'){ e.preventDefault(); cleanup(false); }
+  }
+  cell.addEventListener('blur', onBlur);
+  cell.addEventListener('keydown', onKey);
+}
+
+function applyEdit(code, field, val){
+  const rates = loadRates();
+  if(!rates[code]) rates[code] = { market: DEFAULTS[code].market, sell: DEFAULTS[code].sell };
+
+  if(field === 'buy'){
+    rates[code].market = val + BUY_OFFSET;
+  } else {
+    rates[code].sell = val;
+  }
+
+  persistRates(rates);
+  renderPublic();
+}
+
+renderPublic();
+setInterval(() => { updateClock(); }, 30000);
+setInterval(() => { renderPublic(); }, 60000);
+</script>
+
+</body>
+</html>
